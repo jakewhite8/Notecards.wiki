@@ -28,7 +28,7 @@ This section covers the technology used in the Notecards user interface and brie
     height="700"/>
 </p>
 
-* The header bar throughout the application is also configured via React Navigation's stack component
+* The header bar throughout the application is configured via React Navigation's stack component
 ```html
 <Stack.Screen
     name="Details"
@@ -41,4 +41,58 @@ This section covers the technology used in the Notecards user interface and brie
     }) } />
 ```
 
+# [React Native Elements](https://reactnativeelements.com/)
+* Cross platform React Native UI toolkit
+* Used within the Notecard application to provide styling consistency
+* Some of the React Native Elements used: Button, Card, Dialog, Divider, Floating Action Button, Icon, Input, List Item, Switch, Search Bar
+* The main selling point of this library for me was it's ThemeProvider which enables large scale theming. React Native Elements provides an easy way to implement light and dark themes. As seen in App.tsx:
+```jsx
+import { createTheme, ThemeProvider } from '@rneui/themed';
+const theme = createTheme({
+  lightColors: {
+    primary: '#e7e7e8',
+    primaryBackground: '#faebd7',
+    secondaryBackground: '#ffcd94',
+    tertiaryBackground: '#65737e',
+    error: '#f0360e',
+    primaryText: '#3b444b',
+    secondaryText: '#946b2d',
+    primaryButton: '#f7a583',
+    icon: '#3b444b'
+  },
+  darkColors: {
+    primary: '#000',
+    primaryBackground: '#3b444b',
+    secondaryBackground: '#36454f',
+    tertiaryBackground: '#c0c5ce',
+    error: '#be2a0a',
+    primaryText: '#faebd7',
+    secondaryText: '#65737e',
+    primaryButton: '#946b2d',
+    icon: '#faebd7'
+  },
+  mode: 'dark',
+});
 
+function App() {
+  return (
+    <SafeAreaProvider>
+      <ThemeProvider theme={theme}>
+        <AppStateProvider>
+          <RootNavigator />
+        </AppStateProvider>
+      </ThemeProvider >
+    </SafeAreaProvider>
+  )
+}
+```
+* The colors for each "theme set" are defined within a "theme object" that is passed to the ThemeProvider component. The ThemeProvider component then wraps the entire app. This provides it's child components access to the desired color scheme as seen below:
+```jsx
+import useTheme from '@rneui/themed';
+const { theme } = useTheme();
+return (
+  <View style={[styles.container, {backgroundColor: theme.colors.secondaryBackground}]}>
+    <Text style={{color: theme.colors.primaryText}}>{newTitle}</Text>
+  </View>
+)
+``` 
