@@ -16,5 +16,25 @@ This section covers the technology used in the Notecards user interface and brie
 * Running `npx expo start` starts the development server
 * Open the Expo Go app on your device and navigate to the specified endpoint where you'll find your application running
 
+# [React Navigation](https://reactnavigation.org/)
+* React navigation provides the functionality for routing throughout the application
+* I made the mistake of not integrating authentication into the application while configuring the React Navigation layout. This resulted in some work arounds involving React Navigation that possibly could have been avoided
+* React Navigation provides different types of navigators used to define and manage the navigation structure. The primary types of navigators are: stack, tab, and drawer. With the stack navigator, each new screen is placed on top of the stack. The drawer navigator renders a navigation drawer on the side of the screen which can be opened and closed. The tab navigator lets you switch between different routes via tabs.
+* The Notecards application uses both the stack navigator and as well as a drawer navigator that is nested inside a stack navigator
+
+<img src="[drawing.jpg](https://github.com/jakewhite8/Notecards/assets/5599320/d91ab114-da6d-4103-82a1-98b1f24be35a)"  height="200"/>
+
+* The header bar throughout the application is also configured via React Navigation's stack component
+```html
+<Stack.Screen
+    name="Details"
+    component={Details}
+    options={ ({ route }) => ({ 
+        title: route.params.name,
+        headerRight: () => (
+            <DeleteButton />
+        )
+    }) } />
+```
 
 
