@@ -6,11 +6,108 @@ This section covers the technology used in the Notecards user interface and brie
 * Provides platform agnostic native components like `View`, `Text`, and `Image` that map directly to the platform's native UI building blocks
 * Created and maintained by Meta. React Native is supported by a large community resulting in an abundance of resources, libraries, and tools available to help with development
 
+# [React](https://react.dev/)
+* The React library is used to manage state, both locally (component level) and globally (application level), throughout the application
+* React applications are component-based which promotes breaking the user interface down into reusable components 
+## Global State
+* The global state is provided via React's `createContext`, `useContext` and `useReducer` functions.
+* The `createContext` object is used with the `useReducer` function to build a Provider component that wraps the entire application. The resulting Provider component gives all sub components access to global state variables through the use of a custom hook built with React's `useContext` function. Global state can now be shared between components without passing props manually.
+```jsx
+// GlobalState.tsx
+import { createContext, useContext, useReducer } from 'react'
+
+const AppStateContext = createContext<AppStateContextTypes | undefined>(undefined);
+
+// Provider component
+export const AppStateProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+  const [state, dispatch] = useReducer(appStateReducer, initialState);
+
+  return (
+    <AppStateContext.Provider value={{ state, dispatch }}>
+      {children}
+    </AppStateContext.Provider>
+  );
+};
+
+// Custom hook to access the state and dispatch
+export const useAppState = () => {
+  const context = useContext(AppStateContext);
+  if (context === undefined) {
+    throw new Error('useAppState must be used within an AppStateProvider');
+  }
+  return context;
+};
+
+// App.tsx
+import { AppStateProvider } from './src/context/GlobalState';
+
+function App() {
+  return (
+    <SafeAreaProvider>
+      <ThemeProvider theme={theme}>
+        <AppStateProvider>
+          <RootNavigator />
+        </AppStateProvider>
+      </ThemeProvider >
+    </SafeAreaProvider>
+  )
+}
+```
+* Global state within the Notecards application is used to store the logged in user, create new notecards and to display a set of notecards
+## Local State
+* Local state is scoped to the component that created it along with the sub components that receive it via component props
+* It is created and updated through the use of React's `useState` function
+```jsx
+import { useState } from 'react';
+
+const [nextButtonLoading, setNextButtonLoading] = useState(false)
+
+const addCard = () => {
+  setNextButtonLoading(true)
+  // ... Do work
+  setNextButtonLoading(false)
+}
+
+return (
+  <View>
+    ...
+    <PrimaryButton
+      title={t('nextNotecard')}
+      onPressFunction={addCard}
+      loading={nextButtonLoading} >
+  </View>
+)
+```
+## Components
+## Component lifecycle hooks
+* React provides the `useEffect` function that is primarily used in this application to execute code when a component first mounts
+```jsx
+import { useEffect } from 'react';
+function Home( { navigation }: HomeProps) {
+  // ...
+  useEffect(() => {
+    NotecardService.getNotecardSets(state.user)
+      .then((response: AxiosResponse) => {
+        // ...
+      })
+      .catch((error) => {
+        // ...
+      })
+  }, []) // Empty dependency array means this code runs once when the Home component mounts
+  // ...
+  return (
+    <View>
+      {/* ... */}
+    </View>
+  )
+}
+```
+
 # [Expo](https://expo.dev/)
 * Used to create universal native apps with React that run on Android, iOS, and the web
 * Integrating the Expo ecosystem with a React Native application makes running local code on different mobile platforms easy
 * Expo is the recommended framework to build React Native apps by React Native
-#### Use:
+## Use
 * Download the Expo CLI on your development environment
 * Download Expo Go on the desired client environment (Android, iOS)
 * Running `npx expo start` starts the development server
@@ -86,7 +183,7 @@ function App() {
   )
 }
 ```
-* The colors for each "theme set" are defined within a "theme object" that is passed to the ThemeProvider component. The ThemeProvider component then wraps the entire app. This provides it's child components access to the desired color scheme as seen below:
+* The colors for each "theme set" are defined within a "theme object" that is passed to the `ThemeProvider` component. The ThemeProvider component then wraps the entire app. This provides all sub components access to the desired color scheme as seen below:
 ```jsx
 import useTheme from '@rneui/themed';
 const { theme } = useTheme();
