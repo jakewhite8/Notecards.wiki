@@ -79,6 +79,101 @@ return (
 )
 ```
 ## Components
+* The Notecards application uses functional components. The functional components come in two forms throughout the application. Components that are provided to React Navigation components to render the screen can be seen below:
+```jsx
+
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { StackParamList } from '../types/DataTypes'
+
+type DetailsProps = NativeStackScreenProps<StackParamList, 'Details'>;
+
+// navigation and route prop is passed in to every screen component
+function Details( { navigation, route }: DetailsProps) {
+  const { theme } = useTheme();
+  const { state, dispatch } = useAppState();
+  const { t } = useTranslation();
+  const [isLoading, setIsLoading] = useState(true)
+  const [confirmationVisibility, setConfirmationVisibility] = useState(false)
+
+  const notecardSet = state.currentNotecardSet
+
+  useEffect(() => {
+    // ... Actions to preform when the component is mounted
+  }, [navigation])
+
+  const startNotecard = (notecardSet: NotecardSet) => {
+    navigation.navigate('Notecard', {name: `${notecardSet.title} ${t('notecardSet')}`, cardId: notecardSet.id})
+  }
+
+  if (isLoading) {
+    return <Loading />
+  }
+
+  const deleteNotecard = () => {
+    // ...     
+  };
+
+  return (
+    <View style={[styles.container, {backgroundColor: theme.colors.secondaryBackground}]}>
+      <PrimaryButton
+        title={t('start')}
+        onPressFunction={() => startNotecard(notecardSet)} >
+      </PrimaryButton>
+      <Toast />
+      <ConfirmationDialog
+        toggleDialog={() => setConfirmationVisibility(false)}
+        continue={() => deleteNotecard()}
+        confirmationTitle={t('confirmation')}
+        confirmationText={t('confirmationDeleteNotecardSet')}
+        isVisible={confirmationVisibility}
+        />
+    </View> 
+  )
+}
+```
+* The format of components, primarily referenced from Screen components, found within the `/components` folder, can be seen below:
+```jsx
+import React, { ReactNode } from 'react';
+import { View, Text } from 'react-native';
+import {
+  Button,
+  useTheme
+} from '@rneui/themed';
+import GlobalStyles from '../styles/GlobalStyles';
+
+const styles = GlobalStyles;
+
+type PrimaryButtonProps = {
+  title?: string;
+  children?: React.ReactNode | undefined;
+  onPressFunction: () => void;
+  loading?: boolean;
+};
+
+const PrimaryButton: React.FunctionComponent<PrimaryButtonProps> = (props) => {
+  const { theme } = useTheme();
+  
+  return (
+    <Button 
+      containerStyle={styles.button}
+      onPress={props.onPressFunction}
+      color={theme.colors.primaryButton}
+      loading={props.loading}
+      raised={true}
+      >
+      {props.title ?
+        <Text style={[styles.buttonText, {color: theme.colors.primaryText}]}>{props.title}</Text>
+      :
+        <View>
+          {props.children}
+        </View>
+      }
+    </Button>
+  )
+}
+
+export default PrimaryButton;
+```
 ## Component lifecycle hooks
 * React provides the `useEffect` function that is primarily used in this application to execute code when a component first mounts
 ```jsx
