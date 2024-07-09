@@ -54,7 +54,7 @@ function App() {
 }
 ```
 * Global state within the Notecards application is used to store the logged in user, create new notecards and to display a set of notecards
-## Local State
+## Component level State
 * Local state is scoped to the component that created it along with the sub components that receive it via component props
 * It is created and updated through the use of React's `useState` function
 * In the below example, the `nextButtonLoading` boolean is initialized with a value of false. It's value can be updated via the `setNextButtonLoading` function as seen in the `addCard` function.
