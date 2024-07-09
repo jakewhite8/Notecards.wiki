@@ -79,9 +79,9 @@ return (
 )
 ```
 ## Components
-* The Notecards application uses functional components. The functional components come in two forms throughout the application. Components that are provided to React Navigation components to render the screen can be seen below:
+* The Notecards application uses functional components. The functional components come in two forms throughout the application. One type is provided to the React Navigation Screen component to render a screen:
 ```jsx
-
+// /views/details.tsx
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { StackParamList } from '../types/DataTypes'
 
@@ -131,8 +131,9 @@ function Details( { navigation, route }: DetailsProps) {
   )
 }
 ```
-* The format of components, primarily referenced from Screen components, found within the `/components` folder, can be seen below:
+* The format of non screen components, found within the `/components` folder, can be seen below:
 ```jsx
+// /components/primaryButton.tsx
 import React, { ReactNode } from 'react';
 import { View, Text } from 'react-native';
 import {
@@ -174,6 +175,8 @@ const PrimaryButton: React.FunctionComponent<PrimaryButtonProps> = (props) => {
 
 export default PrimaryButton;
 ```
+* The above shows a custom button component used throughout the application. It is a functional component that requires a props argument and returns a JSX element. The props the PrimaryButton component accepts can be found in the `PrimaryButtonProps` type. There, one can see that it accepts three optional props and one required prop. The required property is an on click function that is executed when the button is pressed. The three optional props are title, children, and loading. 
+* This component is helpful because it will provide consistent styling and cleaner code. The styling of the PrimaryButton, specifically it's size, background color, font size and font color, are all built into the component, so all PrimaryButton's will look the same. The PrimaryButton component is helpful in it's ability to provide cleaner code. The PrimaryButton component is found all over the application. It is much cleaner to call `<PrimaryButton title={t('start')} onPressFunction={() => startNotecard(notecardSet)} > </PrimaryButton>` rather than the code block found in the above return statement
 ## Component lifecycle hooks
 * React provides the `useEffect` function that is primarily used in this application to execute code when a component first mounts
 ```jsx
@@ -197,7 +200,7 @@ function Home( { navigation }: HomeProps) {
   )
 }
 ```
-
+* Above, the Home component uses React's `useEffect` hook to make a request to the server for all the Notecard Sets belonging to the logged in User. This function will be executed once when the Home component is first mounted
 # [Expo](https://expo.dev/)
 * Used to create universal native apps with React that run on Android, iOS, and the web
 * Integrating the Expo ecosystem with a React Native application makes running local code on different mobile platforms easy
