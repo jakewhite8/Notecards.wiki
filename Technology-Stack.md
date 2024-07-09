@@ -132,6 +132,16 @@ function Details( { navigation, route }: DetailsProps) {
   )
 }
 ```
+* The screen components use a generic type called `NativeStackScreenProps` in order to define types for the `navigation` and `route` props. The `navigation` prop enables navigation throughout the navigation stack. In the above example, the `navigation` prop is used in the `startNotecard` function to navigate from the details page to the notecards page.
+```jsx
+navigation.navigate('Notecard', {name: `${notecardSet.title} ${t('notecardSet')}`, cardId: notecardSet.id})
+```
+* The first parameter of the navigate function is the desired route destination (a string)
+* The second (optional) parameter is an object comprised of the `params` to pass to the destination route. The example provided passes the Notecard screen component `name` and `cardId` params.
+* Within the Notecard screen component, these params can be referenced through the `route` prop. 
+```jsx
+const notecardId = route.params.cardId
+```
 * The format of non screen components, found within the `/components` folder, can be seen below:
 ```jsx
 // /components/primaryButton.tsx
