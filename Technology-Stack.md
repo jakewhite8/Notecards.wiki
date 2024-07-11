@@ -80,7 +80,7 @@ return (
 )
 ```
 ## Components
-* The Notecards application uses functional components. The functional components come in two forms throughout the application. One type is provided to the React Navigation Screen component to render a screen:
+* The Notecards application uses functional components. The functional components come in two forms throughout the application. One type is provided to React Navigation screen components to render a screen. The following shows how the details page is structured:
 ```jsx
 // /views/details.tsx
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -140,9 +140,10 @@ navigation.navigate('Notecard', {name: `${notecardSet.title} ${t('notecardSet')}
 * The second (optional) parameter is an object comprised of the `params` to pass to the destination route. The example provided passes the Notecard screen component `name` and `cardId` params.
 * Within the Notecard screen component, these params can be referenced through the `route` prop. 
 ```jsx
+// /views/notecard.tsx
 const notecardId = route.params.cardId
 ```
-* The format of non screen components, found within the `/components` folder, can be seen below:
+The format of a non screen component, found within the `/components` folder, can be seen below:
 ```jsx
 // /components/primaryButton.tsx
 import React, { ReactNode } from 'react';
@@ -187,7 +188,7 @@ const PrimaryButton: React.FunctionComponent<PrimaryButtonProps> = (props) => {
 export default PrimaryButton;
 ```
 * The above shows a custom button component used throughout the application. It is a functional component that requires a props argument and returns a JSX element. The props the PrimaryButton component accepts can be found in the `PrimaryButtonProps` type. There, one can see that it accepts three optional props and one required prop. The required property is an on click function that is executed when the button is pressed. The three optional props are title, children, and loading. 
-* This component is helpful because it will provide consistent styling and cleaner code. The styling of the PrimaryButton, specifically it's size, background color, font size and font color, are all built into the component, so all PrimaryButton's will look the same. The PrimaryButton component is helpful in it's ability to provide cleaner code. The PrimaryButton component is found all over the application. It is much cleaner to call `<PrimaryButton title={t('start')} onPressFunction={() => startNotecard(notecardSet)} > </PrimaryButton>` rather than the code block found in the above return statement
+* This component is helpful because it will provide consistent styling and cleaner code. The styling of the button, specifically it's size, background color, font size and font color, are all built into the component, therefore all PrimaryButton's will look the same. The PrimaryButton component is helpful in it's ability to provide cleaner code. It is much cleaner to call `<PrimaryButton title={t('start')} onPressFunction={() => startNotecard(notecardSet)} > </PrimaryButton>` rather than the code block found in the above return statement each time the button is needed
 ## Component lifecycle hooks
 * React provides the `useEffect` function that is primarily used in this application to execute code when a component first mounts
 ```jsx
@@ -211,7 +212,42 @@ function Home( { navigation }: HomeProps) {
   )
 }
 ```
-* Above, the Home component uses React's `useEffect` hook to make a request to the server for all the Notecard Sets belonging to the logged in User. This function will be executed once when the Home component is first mounted
+* Above, the Home component uses React's `useEffect` hook to make a request to the server for all the Notecard Sets belonging to the logged in User. This function will be executed once, when the Home component is first mounted
+* In order to execute an "unmount" function, the react `useRef` hook is used alongside `useEffect`. An example of how to execute an unmount function in a functional component can be found on the Notecards page:
+```jsx
+// /views/notecard.tsx
+import { useState, useEffect, useRef } from 'react';
+
+function Notecard( {navigation, route }: NotecardProps) {
+  const [viewCount, setViewCount] = useState(1)
+  const viewCountRef = useRef(viewCount)
+  // ...
+
+
+  const updateInfluxDbViewCount = (viewCount: number) => {
+    // ...
+  }
+
+  // Update viewCountRef.current each time viewCount changes
+  useEffect(() => {
+    viewCountRef.current = viewCount
+  }, [viewCount])
+
+  useEffect(() => {
+    // Unmount Function
+    return () => {
+      updateInfluxDbViewCount(viewCountRef.current)
+    }
+  }, [])
+
+  return (
+    {/*...*/}
+  )
+}
+
+export default Notecard;
+```
+* In the example above, the `updateInfluxDbViewCount` function is called from inside the return statement of a `useEffect` hook that has an empty dependency array. This results in `updateInfluxDbViewCount` being executed once, when a user navigates away from the Notecards page. The value passed to `updateInfluxDbViewCount`, `viewCountRef.current`, holds the latest value of the `viewCount` integer (used to track the amount of notecards the user viewed). The code within the `useEffect` hook that receives `viewCount` in it's dependency array is executed each time the value of `viewCount` changes, subsequently updating the value of `viewCountRef.current`. This assures that when the `updateInfluxDbViewCount` function executes, the integer it takes as an argument is accurate. If instead of using `viewCountRef`, the `viewCount` value was used as the argument to the `updateInfluxDbViewCount` function, the value of `viewCount` would always be one because that was it's value when the useEffect hook was initialized.
 # [Expo](https://expo.dev/)
 * Used to create universal native apps with React that run on Android, iOS, and the web
 * Integrating the Expo ecosystem with a React Native application makes running local code on different mobile platforms easy
