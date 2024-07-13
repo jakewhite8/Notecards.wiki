@@ -293,9 +293,25 @@ export default Notecard;
 # [React Navigation](https://reactnavigation.org/)
 * React navigation provides the functionality for routing throughout the application
 * I made the mistake of not integrating authentication into the application while configuring the React Navigation layout. This resulted in some work arounds involving React Navigation that possibly could have been avoided
+* The [React Navigation documentation](https://reactnavigation.org/docs/auth-flow/#how-it-will-work) suggests using a work flow as follows:
+```jsx
+isSignedIn ? (
+  <>
+    <Stack.Screen name="Home" component={HomeScreen} />
+    <Stack.Screen name="Profile" component={ProfileScreen} />
+    <Stack.Screen name="Settings" component={SettingsScreen} />
+  </>
+) : (
+  <>
+    <Stack.Screen name="SignIn" component={SignInScreen} />
+    <Stack.Screen name="SignUp" component={SignUpScreen} />
+  </>
+);
+```
+* Above, different screens are defined based on the `isSignedIn` condition. Using this work flow did not easily work for me and I opted for an easy and ugly work around that can be seen in /navigation/RootNavigator.tsx. Not properly configuring authentication into the React Navigation and global state relationship was a mistake that I learned from
 * React Navigation provides different types of navigators used to define and manage the navigation structure. The primary types of navigators are: stack, tab, and drawer. With the stack navigator, each new screen is placed on top of the stack. The drawer navigator renders a navigation drawer on the side of the screen which can be opened and closed. The tab navigator lets you switch between different routes via tabs.
 * The Notecards application uses both the stack navigator and as well as a drawer navigator that is nested inside a stack navigator
-
+<p>Drawer Navigator:</p>
 <p align="center">
   <img
     src="https://github.com/jakewhite8/Notecards/assets/5599320/d91ab114-da6d-4103-82a1-98b1f24be35a"
