@@ -54,6 +54,38 @@ function App() {
 }
 ```
 * Global state within the Notecards application is used to store the logged in user, create new notecards and to display a set of notecards
+* An example of how to retrieve the logged in user via global state can be seen on the Home page:
+```jsx
+import { useAppState } from '../context/GlobalState';
+// ...
+
+function Home( { navigation }: HomeProps) {
+
+  // Retrieve global state
+  const { state } = useAppState();
+
+  useEffect(() => {
+    // Retrieve the logged in user
+    NotecardService.getNotecardSets(state.user)
+      .then((response: AxiosResponse) => {
+        // ...
+      })
+      .catch((error) => {
+        // ...
+      })
+  }, [])
+
+  // ...
+
+  return (
+    <View>
+      {/* ... */}
+    </View>
+  )
+}
+
+export default Home;
+```
 ## Component level State
 * Local state is scoped to the component that created it along with the sub components that receive it via component props
 * It is created and updated through the use of React's `useState` function
