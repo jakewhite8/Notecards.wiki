@@ -420,7 +420,7 @@ function CustomDrawerContent({ navigation, ...props }: CustomDrawerProps ) {
 
 export default CustomDrawerContent;
 ```
-<p>'Light' mode of Drawer Navigator seen above:</p>
+<p>'Light' mode of the Drawer Navigator seen above:</p>
 <p align="center">
   <img
     src="https://github.com/user-attachments/assets/813ad1de-e7c8-43ee-bb0f-d5470787ee0a"
