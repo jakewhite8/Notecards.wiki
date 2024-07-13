@@ -386,3 +386,43 @@ return (
   </View>
 )
 ``` 
+* Updating the theme can be seen in the CustomDrawerContent, found within the drawer navigator:
+```jsx
+// /navigation/CustomDrawerContent.tsx
+
+import { useTheme } from '@rneui/themed';
+// ...
+
+function CustomDrawerContent({ navigation, ...props }: CustomDrawerProps ) {
+  const { theme, updateTheme } = useTheme();
+
+  const changeTheme = () => {
+    const newTheme = theme.mode === 'dark' ? 'light' : 'dark';
+    updateTheme({
+      mode: newTheme,
+    })
+    // ...
+  }
+
+  return (
+    <DrawerContentScrollView {...props}>
+      {/* ... */}
+        <View style={styles.drawerSwitch}>
+          <Switch
+            value={theme.mode === 'dark'}
+            onValueChange={changeTheme}
+          />
+        </View>
+      {/* ... */
+    </DrawerContentScrollView>
+  );
+}
+
+export default CustomDrawerContent;
+```
+<p>'Light' mode of Drawer Navigator seen above:</p>
+<p align="center">
+  <img
+    src="https://github.com/user-attachments/assets/813ad1de-e7c8-43ee-bb0f-d5470787ee0a"
+    height="700"/>
+</p>
