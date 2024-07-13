@@ -510,3 +510,132 @@ function Settings ({ navigation, route }: SettingProps) {
 
 export default Settings;
 ```
+# [React Native Calendars](https://wix.github.io/react-native-calendars/docs/Intro)
+* A declarative cross-platform React Native calendar component for iOS and Andriod
+* Github's activity calendar on a user's profile page was the inspiration behind the implementation of this calendar
+
+<p align="center">
+  <img
+    src="https://github.com/user-attachments/assets/30aa753e-2926-4e72-80ec-f131f3a8668a"
+    height="700"/>
+</p>
+
+
+* The React Native Calendars component enables style customization for each day. Creating a `marked` object comprised of the dates a user viewed a notecard and passing it to the `markedDates` parameter of the `CalendarList` component tells the calendar which days have a marked value of true. Now, in the `dayComponent` parameter, querying a date's `marking` value enables custom styles to the days that a user viewed notecards
+
+<p>Example marked object:</p>
+
+```json
+{
+  "2024-06-18": {"marked": true},
+  "2024-06-19": {"marked": true},
+  "2024-07-02": {"marked": true},
+  "2024-07-07": {"marked": true}, 
+  "2024-07-12": {"marked": true},
+  "2024-07-13": {"marked": true}
+}
+```
+```jsx
+// /src/views/activity.tsx
+import { CalendarList } from 'react-native-calendars';
+// ...
+
+type ActivityProps = NativeStackScreenProps<StackParamList, 'Activity'>;
+
+function Activity( { navigation, route }: ActivityProps) {
+  const [calendarRange, setCalendarRange] = useState(0)
+  const [marked, setMarked] = useState({})
+  // ...
+
+  useEffect(() => {
+    // ...
+
+    function queryRows() {
+      // ...
+
+      const formatNativeCalendarsDateString = (dateString) => {
+        const date = new Date(dateString);
+        // Extract the year, month, and day
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0'); 
+        const day = String(date.getDate()).padStart(2, '0');
+        // Format the date as YYYY-MM-DD
+        return `${year}-${month}-${day}`;
+      }
+
+      // Function used to create the object that is provided to the react-native-calendar
+      // that displays the days a User viewed notecards
+      const createMarkedObject = (activityArray: Array<NotecardActivityObject>) => {
+        interface MarkedObject { 
+          [date: string] : { marked: boolean; }
+        }
+        let markedObject: MarkedObject = {}
+        for (let i = 0; i < activityArray.length; i++) {
+          let notecardActivityDate = activityArray[i]._time
+          markedObject[formatNativeCalendarsDateString(notecardActivityDate)] = {marked: true}
+        }
+        return markedObject
+      }
+
+      const calculateCalendarMonthRange = (firstDate: Date) => {
+        const today = new Date()
+        const yearsDifference = today.getFullYear() - firstDate.getFullYear();
+        const monthsDifference = today.getMonth() - firstDate.getMonth();
+        return yearsDifference * 12 + monthsDifference;
+      }
+
+      // ...
+
+      queryApi.queryRows(query, {
+        // ...
+        complete: () => {
+          if (influxResponse.length) { 
+            setMarked(createMarkedObject(influxResponse))
+            setCalendarRange(calculateCalendarMonthRange(new Date(influxResponse[0]._time)))
+          }
+        },
+      })
+    }
+    queryRows()
+  }, []);
+
+  return (
+    {/*...*/}
+    <View>
+        <CalendarList
+          futureScrollRange={0}
+          pastScrollRange={calendarRange}
+          displayLoadingIndicator={influxLoading}
+          showScrollIndicator={true}
+          markedDates={marked}
+          dayComponent={({date, state, marking}) => {
+            return (
+              <View style={{
+                backgroundColor: marking ? 'green' : theme.colors.primaryBackground,
+                borderWidth: 5,
+                borderRadius: 5,
+              }}>
+                <Text>{'     '}</Text>
+              </View>
+            );
+          }}
+          hideDayNames={true}
+          style={{
+            marginTop: 20,
+            marginBottom: 20,
+          }}
+          theme={{
+            calendarBackground: theme.colors.primaryBackground,
+            monthTextColor: theme.colors.primaryText,
+            indicatorColor: theme.colors.primaryText,
+            textMonthFontSize: 16,
+          }}
+          horizontal={true}
+          calendarWidth={320}
+        />
+    </View> 
+  )
+}
+
+export default Activity;
+```
