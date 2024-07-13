@@ -426,3 +426,87 @@ export default CustomDrawerContent;
     src="https://github.com/user-attachments/assets/813ad1de-e7c8-43ee-bb0f-d5470787ee0a"
     height="700"/>
 </p>
+
+# [i18next](https://www.i18next.com/)
+* i18next is an internationalization-framework written in and for JavaScript
+* The Notecards application can be used in English or Swedish thanks to the i18next framework
+* English and Swedish strings are defined in their respective translation.json files located within the i18n directory
+<p>/i18n/sv/translation.json:</p>
+
+```json
+{
+  "emailInvalid": "Ogiltig e-postadress",
+  "filterByTitle": "Filtrera efter titel",
+  "front": "Främre"
+}
+```
+
+<p>/i18n/en/translation.json:</p>
+
+```json
+{
+  "emailInvalid": "Invalid Email",
+  "filterByTitle": "Filter By Title",
+  "front": "Front"
+}
+```
+See the Home screen component below for how the strings are referenced within the filter bar:
+```jsx
+// src/views/home.tsx
+import { useTranslation } from 'react-i18next';
+// ...
+
+function Home( { navigation }: HomeProps) {
+  const { t } = useTranslation();
+
+  // ...
+
+  return (
+    <View style={styles.container}>
+    {/*...*/}
+        <SearchBar
+          value={filterString}
+          onChangeText={(value) => filterNotecards(value)}
+          placeholder={t('filterByTitle')}
+          containerStyle={{
+            backgroundColor:theme.colors.primaryBackground,
+            borderColor:theme.colors.primaryBackground,
+            elevation: 10}}
+        />
+    {/*...*/}
+    </View>
+  )
+}
+
+export default Home;
+```
+* Above, the `placeholder` param of the `SearchBar` component accepts `t('filterByTitle')` as an argument. Depending on which language is currently active, i18n will return the corresponding string assigned to 'filterByTitle' when the component is rendered
+* Changing the application's language can be seen in the Settings component:
+```jsx
+// src/views/settings.tsx
+import { useTranslation } from 'react-i18next';
+// ...
+
+function Settings ({ navigation, route }: SettingProps) {
+  const {t, i18n} = useTranslation();
+
+  const changeLanguage = () => {
+    const newLanguage = i18n.language === 'sv' ? 'en' : 'sv'
+    i18n.changeLanguage(newLanguage)
+    save('language', newLanguage)
+  }
+  // ...
+
+  return (
+    <View>
+      {/*...*/}
+      <PrimaryButton
+        title={t('change')}
+        onPressFunction={changeLanguage} >
+      </PrimaryButton>
+    </View>
+  )
+}
+
+export default Settings;
+```
