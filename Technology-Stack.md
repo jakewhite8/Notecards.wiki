@@ -639,3 +639,23 @@ function Activity( { navigation, route }: ActivityProps) {
 
 export default Activity;
 ```
+# [React Native Toast Message](https://www.npmjs.com/package/react-native-toast-message)
+* react-native-toast-message is a popular library used to display custom Toast messages
+* The Notecards application uses this library to display messages that inform the user of successful or failed transactions
+
+<p align="center">
+  <img
+    src="https://github.com/user-attachments/assets/65452c45-0bbc-4f45-9704-2f719de2a367"
+    height="700"/>
+</p>
+
+```jsx
+import Toast from 'react-native-toast-message';
+
+Toast.show({
+  type: 'success',
+  text1: t('notecardCreatedSuccessfully'),
+  visibilityTime: 1500
+});
+```
+* Calling `Toast.show()` will display the `<Toast/>` component
