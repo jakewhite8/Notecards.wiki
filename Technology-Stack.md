@@ -1,12 +1,12 @@
 This section covers the technology used in the Notecards user interface and briefly shows how they are used
 
-# [React Native](https://reactnative.dev/)
+# [React Native](https://reactnative.dev/) - 71 MB
 * JavaScript library for building user interfaces
 * React Native code can be deployed on both iOS and Android mobile platforms
 * Provides platform agnostic native components like `View`, `Text`, and `Image` that map directly to the platform's native UI building blocks
 * Created and maintained by Meta. React Native is supported by a large community resulting in an abundance of resources, libraries, and tools available to help with development
 
-# [React](https://react.dev/)
+# [React](https://react.dev/) - 318 kB
 * The React library is used to manage state, both locally (component level) and globally (application level), throughout the application
 * React applications are component-based which promotes breaking the user interface down into reusable components 
 ## Global State
@@ -290,7 +290,7 @@ export default Notecard;
 * Running `npx expo start` starts the development server
 * Open the Expo Go app on your device and navigate to the specified endpoint where you'll find your application running
 
-# [React Navigation](https://reactnavigation.org/)
+# [React Navigation](https://reactnavigation.org/) - 311 kB
 * React navigation provides the functionality for routing throughout the application
 * I made the mistake of not integrating authentication into the application while configuring the React Navigation layout. This resulted in some work arounds involving React Navigation that possibly could have been avoided
 * The [React Navigation documentation](https://reactnavigation.org/docs/auth-flow/#how-it-will-work) suggests using a work flow as follows:
@@ -331,7 +331,7 @@ isSignedIn ? (
     }) } />
 ```
 
-# [React Native Elements](https://reactnativeelements.com/)
+# [React Native Elements](https://reactnativeelements.com/) - 350 kB
 * Cross platform React Native UI toolkit
 * Used within the Notecard application to provide styling consistency
 * Some of the React Native Elements used: Button, Card, Dialog, Divider, Floating Action Button, Icon, Input, List Item, Switch, Search Bar
@@ -427,7 +427,7 @@ export default CustomDrawerContent;
     height="700"/>
 </p>
 
-# [i18next](https://www.i18next.com/)
+# [i18next](https://www.i18next.com/) - 635 kB
 * i18next is an internationalization-framework written in and for JavaScript
 * The Notecards application can be used in English or Swedish thanks to the i18next framework
 * English and Swedish strings are defined in their respective translation.json files located within the i18n directory
@@ -510,7 +510,7 @@ function Settings ({ navigation, route }: SettingProps) {
 
 export default Settings;
 ```
-# [React Native Calendars](https://wix.github.io/react-native-calendars/docs/Intro)
+# [React Native Calendars](https://wix.github.io/react-native-calendars/docs/Intro) - 423 kB
 * A declarative cross-platform React Native calendar component for iOS and Andriod
 * Github's activity calendar on a user's profile page was the inspiration behind the implementation of this calendar
 
@@ -639,7 +639,7 @@ function Activity( { navigation, route }: ActivityProps) {
 
 export default Activity;
 ```
-# [React Native Toast Message](https://www.npmjs.com/package/react-native-toast-message)
+# [React Native Toast Message](https://www.npmjs.com/package/react-native-toast-message) - 42 kB
 * react-native-toast-message is a popular library used to display custom Toast messages
 * The Notecards application uses this library to display messages that inform the user of successful or failed transactions
 
@@ -659,3 +659,20 @@ Toast.show({
 });
 ```
 * Calling `Toast.show()` will display the `<Toast/>` component
+
+# [Axios](https://www.npmjs.com/package/axios) - 2.08 MB
+* Promise based HTTP client for the browser and node.js
+* Axios simplifies making HTTP requests and managing responses
+* Axios provides detailed error messages and response objects. JSON response data is automatically parsed to JavaScript objects. Request errors are automatically handled in the catch code block
+```jsx
+// src/views/home.tsx
+NotecardService.getNotecardSets(state.user)
+  .then((response: AxiosResponse) => {
+    setNotecards(response.data.notecardSets)
+    setIsLoading(false)
+  })
+  .catch((error) => {
+    console.log(`getNotecardSets error: ${error}`)
+    setIsLoading(false)
+  })
+```
